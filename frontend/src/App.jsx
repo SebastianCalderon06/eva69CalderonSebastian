@@ -1,122 +1,175 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+
+  const [codigo, setCodigo] = useState('');
+  const [cliente, setCliente] = useState('');
+  const [categoria, setCategoria] = useState('');
+  const [cantidad, setCantidad] = useState('');
+  const [precio, setPrecio] = useState('');
+  const [pedidos, setPedidos] = useState([]);
+  const [mensaje, setMensaje] = useState('');
+
+  const url = 'http://localhost:3000/pedidos';
+
+  async function listarPedidos() {
+    try {
+      const respuesta = await fetch(url);
+
+      if (!respuesta.ok) {
+        throw new Error('Error al consultar pedidos');
+      }
+
+      const datos = await respuesta.json();
+      setPedidos(datos);
+    } catch (error) {
+      setMensaje(error.message);
+    }
+  }
+
+  useEffect(() => {
+    listarPedidos();
+  }, []);
+
+  async function registrarPedido(e) {
+    e.preventDefault();
+
+    const pedido = {
+      codigo: codigo,
+      cliente: cliente,
+      categoria: categoria,
+      cantidad: Number(cantidad),
+      precio_unitario: Number(precio)
+    };
+
+    try {
+      const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(pedido)
+      });
+
+      const datos = await respuesta.json();
+
+      if (respuesta.ok) {
+        setMensaje('Pedido registrado correctamente');
+
+        setCodigo('');
+        setCliente('');
+        setCategoria('');
+        setCantidad('');
+        setPrecio('');
+
+        listarPedidos();
+      } else {
+        setMensaje(datos.error);
+      }
+
+    } catch (error) {
+      setMensaje('Error de conexión con el servidor');
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="contenedor">
 
-      <div className="ticks"></div>
+      <h1>Sistema de pedidos</h1>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <h2>Registrar pedido</h2>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <form onSubmit={registrarPedido}>
+
+        <label>Código:</label>
+        <input
+          value={codigo}
+          onChange={e => setCodigo(e.target.value)}
+          placeholder="PED-123"
+          required
+        />
+
+        <label>Cliente:</label>
+        <input
+          value={cliente}
+          onChange={e => setCliente(e.target.value)}
+          required
+        />
+
+        <label>Categoría:</label>
+        <input
+          value={categoria}
+          onChange={e => setCategoria(e.target.value)}
+          required
+        />
+
+        <label>Cantidad:</label>
+        <input
+          type="number"
+          min="1"
+          value={cantidad}
+          onChange={e => setCantidad(e.target.value)}
+          required
+        />
+
+        <label>Precio unitario:</label>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          value={precio}
+          onChange={e => setPrecio(e.target.value)}
+          required
+        />
+
+        <button type="submit">Registrar pedido</button>
+
+      </form>
+
+      <p>{mensaje}</p>
+
+      <h2>Pedidos registrados</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Cliente</th>
+            <th>Categoría</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Total</th>
+            <th>Despacho</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {pedidos.map(pedido => (
+            <tr
+              key={pedido.codigo}
+              className={pedido.total > 500 ? 'alerta' : ''}
+            >
+              <td>{pedido.codigo}</td>
+              <td>{pedido.cliente}</td>
+              <td>{pedido.categoria}</td>
+              <td>{pedido.cantidad}</td>
+              <td>${pedido.precio_unitario.toFixed(2)}</td>
+              <td>${pedido.total.toFixed(2)}</td>
+              <td>{pedido.codigo_despacho}</td>
+              <td>
+                {pedido.total > 500
+                  ? '⚠ Pedido superior a $500'
+                  : 'Normal'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+    </div>
+  );
 }
 
-export default App
+export default App;
