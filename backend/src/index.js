@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { inicializarDB } from './database/db.js';
+import pedidoRoutes from './routes/pedidoRoutes.js';
 
 const app = express();
 const PORT = 3000;
@@ -11,6 +12,20 @@ app.use(express.json());
 app.get('/', (req, res) => {
     res.json({
         mensaje: 'API Sistema de Pedidos funcionando'
+    });
+});
+
+app.use('/pedidos', pedidoRoutes);
+
+app.use((error, req, res, next) => {
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            error: 'JSON inválido'
+        });
+    }
+
+    res.status(500).json({
+        error: 'Error interno del servidor'
     });
 });
 
