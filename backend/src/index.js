@@ -11,7 +11,7 @@ app.use(express.json());
 
 app.get('/', (req, res) => {
     res.json({
-        mensaje: 'API Sistema de Pedidos funcionando'
+        mensaje: 'Si funciona'
     });
 });
 
